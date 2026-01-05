@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Солнечная Динамика | Дифференциальное вращение Солнца</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Основные переменные */
+        :root {
+            --primary: #0F0F1F;
+            --secondary: #1A1A30;
+            --accent: #FF7B00;
+            --accent-glow: rgba(255, 123, 0, 0.3);
+            --accent-light: #FF9E42;
+            --text: #FFFFFF;
+            --text-secondary: #B0B0D0;
+            --border: #3A3A5A;
+            --card-bg: rgba(30, 30, 50, 0.7);
+            --glass: rgba(20, 20, 40, 0.7);
+            --gradient-1: linear-gradient(135deg, #0F0F1F 0%, #1A1A30 50%, #2A1A40 100%);
+            --gradient-2: linear-gradient(135deg, #FF7B00 0%, #FF4D00 100%);
+            --gradient-3: linear-gradient(135deg, rgba(255, 123, 0, 0.1) 0%, rgba(255, 77, 0, 0.05) 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        body {
+            background: var(--gradient-1);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Фоновые элементы */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 123, 0, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(0, 194, 255, 0.03) 0%, transparent 40%),
+                radial-gradient(circle at 40% 80%, rgba(255, 77, 0, 0.04) 0%, transparent 40%);
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* Анимированный градиент */
+        .gradient-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, 
+                rgba(255, 123, 0, 0.03) 0%, 
+                rgba(0, 194, 255, 0.02) 25%, 
+                rgba(255, 77, 0, 0.03) 50%, 
+                rgba(123, 0, 255, 0.02) 75%, 
+                rgba(255, 123, 0, 0.03) 100%);
+            background-size: 400% 400%;
+            animation: gradientMove 15s ease infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Плавающие частицы */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--accent-glow);
+            animation: float 20s infinite linear;
+        }
+
+        .particle:nth-child(1) {
+            width: 3px;
+            height: 3px;
+            top: 20%;
+            left: 10%;
+            animation-duration: 25s;
+            animation-delay: 0s;
+        }
+
+        .particle:nth-child(2) {
+            width: 2px;
+            height: 2px;
+            top: 60%;
+            left: 85%;
+            animation-duration: 30s;
+            animation-delay: 5s;
+        }
+
+        .particle:nth-child(3) {
+            width: 4px;
+            height: 4px;
+            top: 80%;
+            left: 20%;
+            animation-duration: 20s;
+            animation-delay: 10s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        section {
+            padding: 100px 0;
+        }
+
+        /* Обновленная навигация */
+        header {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1200px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        header.scrolled {
+            top: 20px;
+            width: 95%;
+            background: rgba(20, 20, 40, 0.9);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            padding: 8px 16px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--gradient-2);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+            background: rgba(255, 123, 0, 0.1);
+        }
+
+        .nav-links a:hover::before {
+            width: 70%;
+        }
+
+        .nav-links a.active {
+            color: var(--text);
+            background: rgba(255, 123, 0, 0.15);
+        }
+
+        /* Обновленный Hero */
+        .hero {
+            padding-top: 180px;
+            padding-bottom: 120px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 30px;
+            background: linear-gradient(90deg, #FFFFFF 0%, #FF9E42 50%, #FF7B00 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: textGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes textGlow {
+            from {
+                text-shadow: 0 0 20px rgba(255, 123, 0, 0.3);
+            }
+            to {
+                text-shadow: 0 0 30px rgba(255, 123, 0, 0.5),
+                             0 0 40px rgba(255, 123, 0, 0.2);
+            }
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 50px;
+            max-width: 700px;
+            font-weight: 300;
+            line-height: 1.8;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 60px;
+            margin-top: 70px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 25px;
+            background: rgba(255, 123, 0, 0.08);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 123, 0, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.7s ease;
+        }
+
+        .stat:hover::before {
+            left: 100%;
+        }
+
+        .stat:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(255, 123, 0, 0.15);
+            border-color: rgba(255, 123, 0, 0.4);
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+        }
+
+        /* Обновленные секции */
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+            position: relative;
+        }
+
+        .section-header h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--text);
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: var(--gradient-2);
+            border-radius: 2px;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 30px auto 0;
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        /* Обновленные карточки */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 50px;
+            margin-bottom: 80px;
+        }
+
+        .content-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-3);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .content-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 123, 0, 0.3);
+        }
+
+        .content-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 25px;
+            display: inline-block;
+            animation: floatIcon 6s ease-in-out infinite;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .content-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--text);
+            position: relative;
+            z-index: 1;
+        }
+
+        .content-card p {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+        }
+
+        /* Обновленные изображения */
+        .image-section {
+            margin: 100px 0;
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+        }
+
+        .image-container {
+            background: var(--card-bg);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.5s ease;
+            position: relative;
+        }
+
+        .image-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 123, 0, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.7s ease;
+        }
+
+        .image-container:hover::before {
+            transform: translateX(100%);
+        }
+
+        .image-container:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 123, 0, 0.3);
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-secondary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--accent-light);
+            opacity: 0.7;
+        }
+
+        .image-caption {
+            padding: 30px;
+            background: rgba(30, 30, 50, 0.8);
+        }
+
+        .image-caption h4 {
+            margin-bottom: 15px;
+            color: var(--text);
+            font-size: 1.4rem;
+        }
+
+        .image-caption p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 300;
+        }
+
+        /* Обновленная визуализация */
+        .visualization-section {
+            background: linear-gradient(135deg, rgba(26, 26, 48, 0.8), rgba(30, 30, 50, 0.9));
+            border-radius: 30px;
+            padding: 70px;
+            margin: 100px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visualization-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 123, 0, 0.05) 0%, transparent 50%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .vis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 50px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .vis-header h3 {
+            font-size: 2.2rem;
+            background: linear-gradient(90deg, #FFFFFF 0%, #FF9E42 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .vis-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .vis-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        .vis-btn:hover {
+            background: rgba(255, 123, 0, 0.2);
+            color: var(--text);
+            border-color: rgba(255, 123, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .vis-btn.active {
+            background: var(--gradient-2);
+            color: white;
+            border: none;
+            box-shadow: 0 10px 20px rgba(255, 123, 0, 0.2);
+        }
+
+        .vis-container {
+            background: rgba(15, 15, 31, 0.6);
+            border-radius: 20px;
+            padding: 60px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 1;
+        }
+
+        .vis-placeholder {
+            text-align: center;
+            color: var(--text-secondary);
+            max-width: 600px;
+        }
+
+        .vis-placeholder i {
+            font-size: 5rem;
+            margin-bottom: 30px;
+            color: var(--accent-light);
+            opacity: 0.8;
+        }
+
+        /* Обновленный подвал */
+        footer {
+            background: linear-gradient(180deg, transparent 0%, rgba(26, 26, 48, 0.9) 100%);
+            padding: 80px 0 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 100px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 60px;
+            margin-bottom: 60px;
+        }
+
+        .footer-column h4 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: var(--text);
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .footer-column h4::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--gradient-2);
+            border-radius: 2px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 15px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            padding: 5px 0;
+            position: relative;
+        }
+
+        .footer-links a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--text);
+            padding-left: 10px;
+        }
+
+        .footer-links a:hover::before {
+            width: 20px;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 1024px) {
+            .container {
+                padding: 0 30px;
+            }
+            
+            .hero h1 {
+                font-size: 3rem;
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .visualization-section {
+                padding: 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                top: 20px;
+                width: 95%;
+            }
+            
+            nav {
+                padding: 15px 25px;
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .nav-links {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero {
+                padding-top: 200px;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .vis-header {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .vis-controls {
+                justify-content: center;
+            }
+        }
+
+        /* Прокрутка плавная */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <!-- Фоновые элементы -->
+    <div class="gradient-animation"></div>
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Навигация -->
+    <header id="header">
+        <div class="container">
+            <nav>
+                <a href="#home" class="logo">
+                    <i class="fas fa-sun logo-icon"></i>
+                    СолнечнаяДинамика
+                </a>
+                <ul class="nav-links">
+                    <li><a href="#home" class="active">Главная</a></li>
+                    <li><a href="#theory">Теория</a></li>
+                    <li><a href="#visualization">Визуализация</a></li>
+                    <li><a href="#data">Данные</a></li>
+                    <li><a href="#about">О проекте</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero секция -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content fade-in">
+                <h1>Дифференциальное вращение<br>и активность Солнца</h1>
+                <p>Исследование неоднородности скорости вращения нашей звезды и её влияния на солнечные циклы, магнитные поля и космическую погоду. Откройте тайны самой мощной динамической системы нашей солнечной системы.</p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <div class="stat-value">25 дней</div>
+                        <div class="stat-label">Вращение на экваторе</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">36 дней</div>
+                        <div class="stat-label">Вращение на полюсах</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">11 лет</div>
+                        <div class="stat-label">Цикл солнечной активности</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">27 км/с</div>
+                        <div class="stat-label">Скорость на экваторе</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Основной контент -->
+    <section id="theory">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Теория дифференциального вращения</h2>
+                <p>Исследуйте фундаментальные механизмы, которые управляют динамикой нашей звезды и формируют её магнитную активность</p>
+            </div>
+            
+            <div class="content-grid">
+                <div class="content-card fade-in">
+                    <div class="card-icon">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <h3>Что такое дифференциальное вращение?</h3>
+                    <p>Дифференциальное вращение — это явление, при котором разные широты Солнца вращаются с разными угловыми скоростями. Экватор совершает полный оборот за 25 дней, в то время как полюсам требуется около 36 дней.</p>
+                </div>
+                
+                <div class="content-card fade-in">
+                    <div class="card-icon">
+                        <i class="fas fa-magnet"></i>
+                    </div>
+                    <h3>Влияние на магнитные поля</h3>
+                    <p>Дифференциальное вращение растягивает и усиливает магнитные поля Солнца, создавая сложную магнитную структуру, которая приводит к образованию солнечных пятен, вспышек и корональных выбросов массы.</p>
+                </div>
+                
+                <div class="content-card fade-in">
+                    <div class="card-icon">
+                        <i class="fas fa-chart-wave"></i>
+                    </div>
+                    <h3>Солнечные циклы активности</h3>
+                    <p>11-летний цикл солнечной активности напрямую связан с дифференциальным вращением и процессом переполюсовки магнитного поля Солнца. Максимумы активности соответствуют периодам наибольшей магнитной нестабильности.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Изображения -->
+    <section class="image-section">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Визуализация данных</h2>
+                <p>Научные наблюдения и измерения дифференциального вращения Солнца</p>
+            </div>
+            
+            <div class="image-grid">
+                <div class="image-container fade-in">
+                    <div class="image-placeholder">
+                        <i class="fas fa-image"></i>
+                        <p>Изображение 1: Дифференциальное вращение Солнца</p>
+                    </div>
+                    <div class="image-caption">
+                        <h4>Схема вращения Солнца</h4>
+                        <p>Визуализация разницы угловых скоростей на разных широтах. Цветами обозначены зоны с различной скоростью вращения.</p>
+                    </div>
+                </div>
+                
+                <div class="image-container fade-in">
+                    <div class="image-placeholder">
+                        <i class="fas fa-chart-line"></i>
+                        <p>Изображение 2: График солнечной активности</p>
+                    </div>
+                    <div class="image-caption">
+                        <h4>Циклы солнечной активности</h4>
+                        <p>График, показывающий 11-летний цикл солнечных пятен с 1750 года по настоящее время.</p>
+                    </div>
+                </div>
+                
+                <div class="image-container fade-in">
+                    <div class="image-placeholder">
+                        <i class="fas fa-satellite"></i>
+                        <p>Изображение 3: Наблюдения SDO</p>
+                    </div>
+                    <div class="image-caption">
+                        <h4>Данные солнечной обсерватории</h4>
+                        <p>Наблюдения солнечной динамической обсерватории NASA (SDO) в различных длинах волн.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Интерактивная визуализация -->
+    <section id="visualization" class="visualization-section">
+        <div class="container">
+            <div class="vis-header">
+                <h3>Интерактивная модель дифференциального вращения</h3>
+                <div class="vis-controls">
+                    <button class="vis-btn active">Вращение</button>
+                    <button class="vis-btn">Магнитные поля</button>
+                    <button class="vis-btn">Активность</button>
+                    <button class="vis-btn">Сравнение</button>
+                    <button class="vis-btn">3D Модель</button>
+                </div>
+            </div>
+            
+            <div class="vis-container">
+                <div class="vis-placeholder">
+                    <i class="fas fa-globe-americas"></i>
+                    <h4>Интерактивная визуализация</h4>
+                    <p>Здесь будет размещена интерактивная модель дифференциального вращения Солнца с возможностью изменения параметров и наблюдения эффектов в реальном времени.</p>
+                    <p style="margin-top: 30px; font-size: 0.9rem; color: var(--accent-light);">Вы можете заменить этот блок на свою интерактивную модель или изображение</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Дополнительные данные -->
+    <section id="data">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Научные данные и исследования</h2>
+                <p>Актуальные данные наблюдений и результаты современных исследований</p>
+            </div>
+            
+            <div class="content-grid">
+                <div class="content-card fade-in">
+                    <h3>Методы измерения</h3>
+                    <p>Трассировка солнечных пятен, доплеровская спектроскопия, гелиосейсмология — основные методы изучения дифференциального вращения. Современные методы позволяют измерять скорость с точностью до нескольких метров в секунду.</p>
+                </div>
+                
+                <div class="content-card fade-in">
+                    <h3>Исторические данные</h3>
+                    <p>Наблюдения дифференциального вращения ведутся с XVII века, когда были обнаружены солнечные пятна и их движение по диску Солнца. Современные данные охватывают более 400 лет наблюдений.</p>
+                </div>
+            </div>
+            
+            <!-- Дополнительное изображение -->
+            <div class="image-container fade-in" style="margin-top: 60px;">
+                <div class="image-placeholder" style="height: 350px;">
+                    <i class="fas fa-database"></i>
+                    <p>Изображение 4: Набор данных солнечной активности</p>
+                </div>
+                <div class="image-caption">
+                    <h4>Архив данных наблюдений</h4>
+                    <p>Собранные данные наблюдений за солнечной активностью за последние 100 лет. Включает информацию о солнечных пятнах, вспышках и корональных выбросах массы.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer id="about">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h4>Солнечная Динамика</h4>
+                    <p style="color: var(--text-secondary); margin-top: 10px;">Научно-образовательный проект, посвященный изучению дифференциального вращения и активности Солнца. Мы исследуем фундаментальные процессы, управляющие нашей звездой.</p>
+                </div>
+                
+                <div class="footer-column">
+                    <h4>Навигация</h4>
+                    <ul class="footer-links">
+                        <li><a href="#home">Главная</a></li>
+                        <li><a href="#theory">Теория</a></li>
+                        <li><a href="#visualization">Визуализация</a></li>
+                        <li><a href="#data">Данные</a></li>
+                        <li><a href="#about">О проекте</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h4>Источники данных</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">NASA SDO</a></li>
+                        <li><a href="#">ESA Solar Orbiter</a></li>
+                        <li><a href="#">NOAA Space Weather</a></li>
+                        <li><a href="#">SOHO Mission</a></li>
+                        <li><a href="#">Royal Observatory</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h4>Контакты</h4>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-envelope" style="margin-right: 10px;"></i> Email</a></li>
+                        <li><a href="#"><i class="fas fa-graduation-cap" style="margin-right: 10px;"></i> Для школ</a></li>
+                        <li><a href="#"><i class="fas fa-book" style="margin-right: 10px;"></i> Материалы</a></li>
+                        <li><a href="#"><i class="fas fa-download" style="margin-right: 10px;"></i> Скачать данные</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>© 2024 Солнечная Динамика. Научный проект по изучению дифференциального вращения Солнца.</p>
+                <p style="margin-top: 10px; color: var(--accent-light);">Все данные представлены в образовательных и научных целях.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Анимация появления элементов при скролле
+            const fadeElements = document.querySelectorAll('.fade-in');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            
+            fadeElements.forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px)';
+                el.style.transition = 'opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1)';
+                observer.observe(el);
+            });
+            
+            // Обработка кнопок в визуализации
+            const visButtons = document.querySelectorAll('.vis-btn');
+            visButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    visButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                });
+            });
+            
+            // Эффект при скролле для шапки
+            const header = document.getElementById('header');
+            let lastScroll = 0;
+            window.addEventListener('scroll', function() {
+                const currentScroll = window.pageYOffset;
+                if (currentScroll > 100) {
+                    header.classList.add('scrolled');
+                    if (currentScroll > lastScroll) {
+                        header.style.transform = 'translateX(-50%) translateY(-10px)';
+                    } else {
+                        header.style.transform = 'translateX(-50%) translateY(0)';
+                    }
+                } else {
+                    header.classList.remove('scrolled');
+                    header.style.transform = 'translateX(-50%) translateY(0)';
+                }
+                lastScroll = currentScroll;
+            });
+            
+            // Анимация для статистики
+            const stats = document.querySelectorAll('.stat-value');
+            stats.forEach(stat => {
+                const originalText = stat.textContent;
+                stat.textContent = '0';
+                const statObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            animateValue(stat, 0, parseFloat(originalText), 2000);
+                            statObserver.unobserve(stat);
+                        }
+                    });
+                });
+                statObserver.observe(stat);
+            });
+            
+            function animateValue(element, start, end, duration) {
+                let startTimestamp = null;
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                    const value = Math.floor(progress * (end - start) + start);
+                    if (element.classList.contains('stat-value')) {
+                        element.textContent = value + (element.textContent.includes('км') ? ' км/с' : 
+                                                    element.textContent.includes('дней') ? ' дней' : 
+                                                    element.textContent.includes('лет') ? ' лет' : '');
+                    }
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    }
+                };
+                window.requestAnimationFrame(step);
+            }
+            
+            // Автоматическое определение активного раздела при прокрутке
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-links a');
+            
+            // Функция для определения активной секции
+            function setActiveLink() {
+                let scrollPos = window.scrollY + 200;
+                let headerHeight = document.querySelector('header').offsetHeight;
+                
+                // Если в самом верху - подсвечиваем "Главная"
+                if (scrollPos < 300) {
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === '#home') {
+                            link.classList.add('active');
+                        }
+                    });
+                    return;
+                }
+                
+                // Проверяем каждую секцию
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - headerHeight - 100;
+                    const sectionHeight = section.offsetHeight;
+                    const sectionId = section.getAttribute('id');
+                    
+                    if (scrollPos >= sectionTop && scrollPos < sectionTop + sectionHeight) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${sectionId}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }
+            
+            // Обработчик кликов по ссылкам навигации
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    
+                    // Убираем активный класс у всех ссылок
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    // Добавляем активный класс текущей ссылке
+                    this.classList.add('active');
+                    
+                    if (targetId === '#home') {
+                        window.scrollTo({
+                            top: 0,
+                            behavior: 'smooth'
+                        });
+                        return;
+                    }
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        const headerHeight = document.querySelector('header').offsetHeight;
+                        const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset;
+                        
+                        window.scrollTo({
+                            top: targetPosition - headerHeight - 40,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // Отслеживаем прокрутку для автоматической подсветки
+            window.addEventListener('scroll', setActiveLink);
+            
+            // Вызываем при загрузке для установки начального состояния
+            setActiveLink();
+        });
+    </script>
+</body>
+</html>
